@@ -15,6 +15,21 @@ use tokio::{
     net::TcpListener,
 };
 
+#[tokio::test]
+async fn prism_themes_survive_settings_and_setup_roundtrip() {
+    for theme in ["Clear", "Glacier", "Sage", "Iris", "Midnight"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut setup = onboarding::Progress::default();
+        setup.answers.appearance = theme.into();
+        onboarding::save(dir.path(), &setup).await.unwrap();
+        assert_eq!(onboarding::load(dir.path()).await.answers.appearance, theme);
+        let mut settings = Settings::default();
+        settings.appearance = theme.into();
+        settings.save(dir.path()).await.unwrap();
+        assert_eq!(Settings::load(dir.path()).await.unwrap().appearance, theme);
+    }
+}
+
 async fn server(
     payload: &'static [u8],
     fail_first: bool,

@@ -322,7 +322,7 @@ pub fn danger(label: impl Into<String>, p: Palette) -> Button {
     base(label, p, p.danger)
 }
 
-/// The single glossy green call to action.
+/// Glass launch control, tinted by the selected appearance.
 pub fn launch_button(p: Palette, label: &str, enabled: bool) -> Button {
     let content = rect()
         .horizontal()
@@ -337,24 +337,24 @@ pub fn launch_button(p: Palette, label: &str, enabled: bool) -> Button {
                     SvgViewer::new(PLAY_ICON)
                         .width(Size::px(16.))
                         .height(Size::px(16.))
-                        .color(Color::WHITE),
+                        .color(p.text),
                 ),
         )
-        .child(strong(label.to_owned(), 17., Color::WHITE));
+        .child(strong(label.to_owned(), 17., p.text));
     Button::new()
         .theme_layout(
             ButtonLayoutThemePartial::default()
-                .corner_radius(10.)
+                .corner_radius(27.)
                 .padding((0., 30.))
                 .height(Size::px(54.))
                 .width(Size::px(270.)),
         )
         .theme_colors(
             ButtonColorsThemePartial::default()
-                .color(Color::WHITE)
-                .background(p.green)
-                .hover_background(p.green_hover)
-                .border_fill(p.green_border)
+                .color(p.text)
+                .background(p.surface_alt)
+                .hover_background(p.surface)
+                .border_fill(p.border)
                 .focus_border_fill(p.accent),
         )
         .enabled(enabled)
