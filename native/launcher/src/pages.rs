@@ -78,15 +78,9 @@ pub fn play(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
         art_dim: Color::from_rgb(219, 235, 245),
         ..p
     };
-    let compact = ui.window_height < 720.;
-    // Reserve the silver frame, selectors and authentication notice before
-    // sizing artwork. Required controls must fit even at the minimum window.
-    let character_height = (ui.window_height - 430.).clamp(110., 369.);
-    let character_width = character_height * 0.61;
     let instance = chosen(s).cloned();
     let account = s.accounts.active_account().cloned();
     let page = ui.page;
-    let detail = ui.detail;
     let username = account
         .as_ref()
         .map(|a| a.name.clone())
@@ -244,93 +238,71 @@ pub fn play(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
             ),
         );
 
-    rect()
-        .expanded()
-        .padding((14., 18.))
-        .child(
+    let hero_height = (ui.window_height - 300.).clamp(280., 440.);
+    let mut cards = rect()
+        .horizontal()
+        .width(Size::fill())
+        .spacing(12.)
+        .content(Content::Flex);
+    for (title, subtitle, destination) in [
+        ("Installations", "Manage game versions", 1usize),
+        ("Discover", "Mods, resource packs and shaders", 2usize),
+        ("Game settings", "Launch and appearance preferences", 4usize),
+    ] {
+        let mut page = page;
+        let backend = b.clone();
+        cards = cards.child(
             rect()
-                .expanded()
-                .corner_radius(14.)
-                .background(if p.dark {
-                    Color::from_rgb(46, 68, 90)
-                } else {
-                    Color::from_rgb(82, 119, 146)
-                })
-                .border(rim(p))
-                .padding(if compact {
-                    (10., 18., 12., 18.)
-                } else {
-                    (16., 24., 20., 24.)
-                })
-                .content(Content::Flex)
-                .cross_align(Alignment::Center)
-                .spacing(4.)
-                .child(
-                    rect()
-                        .horizontal()
-                        .spacing(8.)
-                        .center()
-                        .child(art(username, 24., p)),
-                )
-                .child(
-                    rect()
-                        .horizontal()
-                        .spacing(6.)
-                        .center()
-                        .child(
-                            rect()
-                                .width(Size::px(7.))
-                                .height(Size::px(7.))
-                                .corner_radius(4.)
-                                .background(if account.is_some() {
-                                    p.green
-                                } else {
-                                    p.text_dim
-                                }),
-                        )
-                        .child(art_dim(status, 11.5, p)),
-                )
+                .width(Size::flex(1.))
+                .child(action(title, p).on_press(move |_| {
+                    page.set(destination);
+                    if destination == 2 {
+                        backend.send(Command::Discover(
+                            String::new(),
+                            "mod".into(),
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                            "relevance".into(),
+                        ));
+                    }
+                }))
+                .child(dim(subtitle, 11., p)),
+        );
+    }
+    scroll()
+        .child(
+            body()
                 .child(
                     rect()
                         .width(Size::fill())
-                        .height(Size::flex(1.))
-                        .center()
+                        .height(Size::px(hero_height))
+                        .corner_radius(20.)
                         .overflow(Overflow::Clip)
-                        .child(character(&s.skin, character_width, character_height)),
+                        .background(Color::from_rgb(30, 72, 86))
+                        .maybe(p.photo, |r| r.child(overworld()))
+                        .child(
+                            rect()
+                                .expanded()
+                                .padding(28.)
+                                .spacing(12.)
+                                .content(Content::Flex)
+                                .background(Color::from_argb(110, 8, 29, 39))
+                                .child(text("MINECRAFT: JAVA EDITION", 11., Color::WHITE))
+                                .child(strong("Overworld.", 56., Color::WHITE))
+                                .child(text(format!("{username} · {status}"), 14., Color::WHITE))
+                                .child(rect().height(Size::flex(1.)))
+                                .child(selectors)
+                                .child(launch_action),
+                        ),
                 )
-                .child(selectors)
-                .child(rect().horizontal().spacing(10.).child(launch_action).child(
-                    TooltipContainer::new(Tooltip::new_text("Instance settings")).child(
-                        gear_button(p).on_press({
-                            let backend = b.clone();
-                            let mut page = page;
-                            let mut detail = detail;
-                            let id = instance.as_ref().map(|i| i.id.clone());
-                            move |_| {
-                                if let Some(id) = id.clone() {
-                                    backend.send(Command::LoadPlan(id.clone()));
-                                    detail.set(id);
-                                    page.set(1);
-                                } else {
-                                    page.set(1);
-                                }
-                            }
-                        }),
-                    ),
-                ))
-                .child(rect().height(Size::px(18.)).center().child(art_dim(
-                    if s.launching {
-                        "Live logs are on the Downloads page."
-                    } else if instance.is_some() && !ready {
-                        "Official files are downloaded, verified and repairable."
-                    } else if account.is_none() {
-                        "Sign in with the Microsoft account that owns Minecraft."
-                    } else {
-                        ""
-                    },
-                    10.5,
+                .child(strong("Control center", 20., p.text))
+                .child(cards)
+                .child(dim(
+                    "Choose an installation, customize your game, and make it yours.",
+                    12.,
                     p,
-                ))),
+                )),
         )
         .into_element()
 }
@@ -1073,7 +1045,7 @@ pub fn settings(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
     let current = appearance.read().clone();
 
     let theme_row = rect().horizontal().spacing(8.).children(
-        ["Aero Light", "Aero Dark", "Aero Lite"]
+        ["Clear", "Glacier", "Sage", "Iris", "Midnight", "Aero Lite"]
             .into_iter()
             .map(|name| {
                 let label = name.to_owned();
@@ -1470,7 +1442,7 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                 ))
                 .child(
                     rect().horizontal().spacing(10.).children(
-                        ["Aero Light", "Aero Dark", "Aero Lite"]
+                        ["Clear", "Glacier", "Sage", "Iris", "Midnight", "Aero Lite"]
                             .into_iter()
                             .map(|name| {
                                 let picked = name.to_owned();

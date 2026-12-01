@@ -33,9 +33,9 @@ never sacrifice correctness or security to reduce cost.
   but every setup step must be visited and game launch still requires ownership.
 
 ## Permanent visual system (2.0.0 refinement)
-- Follow the user's silver Vista reference with original assets: neutral silver glass,
-  an Explorer-style labeled sidebar, blue inset Play panel, subtle static folds, Segoe UI,
-  thin gray rims and restrained gloss. Dark and Lite presets remain available.
+- Follow the user's Prism Wing reference: aquatic glass, horizontal navigation, supplied
+  wing logo and Overworld hero. Clear, Glacier, Sage, Iris and Midnight themes persist
+  through existing settings. Preserve legacy themes and the reduced-effects Lite fallback.
 - Keep Aero branding, account selector, skin preview, instance/version/loader selection
   and the single Launch action. Do not copy Windows logos or add fake window buttons.
 - No news section, no promotional headings, no dashboard cards, no badges or decorations

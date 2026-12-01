@@ -12,6 +12,11 @@ a source implementation does not imply all live game adapters or benchmarks are 
 
 ## 2.0.0 refinement
 
+December 1 redesign: native Prism Wing logo, supplied Overworld hero artwork, horizontal
+navigation, real installation selectors and launch actions, and control-center shortcuts.
+Clear, Glacier, Sage, Iris and Midnight are accepted by settings and setup validation;
+legacy theme names remain compatible. Native compilation and visual validation pending.
+
 The owner requested keeping this update at version 2.0.0. Source/package metadata is
 aligned accordingly; the existing published v2.0.0 tag and artifacts have not been replaced.
 

@@ -13,21 +13,14 @@ pub fn rail(ui: &Ui, p: Palette, b: &Backend) -> Rect {
     let mut page = ui.page;
     let mut detail = ui.detail;
     let mut rail = rect()
-        .width(Size::px(RAIL_WIDTH))
-        .height(Size::fill())
+        .width(Size::fill())
+        .height(Size::px(54.))
+        .horizontal()
         .padding((8., 8.))
         .spacing(6.)
         .cross_align(Alignment::Center)
         .background(p.rail)
         .border(Border::new().width(1.).fill(p.border_soft));
-    rail = rail.child(
-        rect()
-            .width(Size::px(40.))
-            .height(Size::px(40.))
-            .center()
-            .child(logo(26.)),
-    );
-    rail = rail.child(hairline(p));
     for (index, (label, _)) in NAV.iter().enumerate() {
         let selected = page.read().eq(&index);
         let backend = b.clone();
@@ -38,7 +31,7 @@ pub fn rail(ui: &Ui, p: Palette, b: &Backend) -> Rect {
                     ButtonLayoutThemePartial::default()
                         .width(Size::px(RAIL_WIDTH - 18.))
                         .height(Size::px(38.))
-                        .corner_radius(6.)
+                        .corner_radius(20.)
                         .padding((0., 10.)),
                 )
                 .theme_colors(
@@ -124,8 +117,8 @@ pub fn top_bar(_ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Rect {
         .cross_align(Alignment::Center)
         .background(p.glass_soft)
         .border(Border::new().width(1.).fill(p.border_soft))
-        .child(logo(24.))
-        .child(strong("Aero Client", 15.5, p.art_text))
+        .child(logo(40.))
+        .child(strong("Aero Client", 23., p.art_text))
         .child(rect().width(Size::flex(1.)))
         .child(character(&s.head, 28., 28.))
         .child(

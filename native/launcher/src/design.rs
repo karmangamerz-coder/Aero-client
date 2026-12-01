@@ -38,8 +38,8 @@ pub struct Palette {
 }
 
 pub fn palette(name: &str) -> Palette {
-    match name {
-        "Aero Dark" => Palette {
+    let mut p = match name {
+        "Midnight" | "Aero Dark" => Palette {
             dark: true,
             photo: true,
             bg: Color::from_rgb(10, 32, 50),
@@ -111,7 +111,24 @@ pub fn palette(name: &str) -> Palette {
             green_deep: Color::from_rgb(46, 132, 36),
             danger: Color::from_rgb(176, 48, 48),
         },
+    };
+    if !p.dark && name != "Aero Lite" {
+        let (r, g, b) = match name {
+            "Glacier" => (188, 222, 242),
+            "Sage" => (205, 223, 197),
+            "Iris" => (223, 211, 242),
+            _ => (217, 239, 255),
+        };
+        p.bg = Color::from_rgb(r, g, b);
+        p.glass = Color::from_argb(210, 245, 252, 255);
+        p.glass_soft = Color::from_argb(160, 245, 252, 255);
+        p.surface = Color::from_argb(220, 255, 255, 255);
+        p.surface_alt = Color::from_rgb(r, g, b);
+        p.accent_soft = Color::from_rgb(r, g, b);
+        p.border = Color::from_rgb(175, 206, 220);
+        p.border_soft = Color::from_argb(170, 255, 255, 255);
     }
+    p
 }
 
 /// Global component theme so built-in widgets (Select, Input, ScrollView) adopt
@@ -120,6 +137,11 @@ pub fn theme(name: &str) -> Theme {
     let p = palette(name);
     let mut t = if p.dark { dark_theme() } else { light_theme() };
     t.name = match name {
+        "Clear" => "Clear",
+        "Glacier" => "Glacier",
+        "Sage" => "Sage",
+        "Iris" => "Iris",
+        "Midnight" => "Midnight",
         "Aero Dark" => "Aero Dark",
         "Aero Lite" => "Aero Lite",
         _ => "Aero Light",
@@ -508,7 +530,7 @@ pub fn landscape() -> SvgViewer {
 }
 
 pub fn logo(size: f32) -> SvgViewer {
-    SvgViewer::new(include_bytes!("../assets/logo.svg"))
+    SvgViewer::new(include_bytes!("../assets/aero-mark.svg"))
         .width(Size::px(size))
         .height(Size::px(size))
 }
@@ -522,4 +544,16 @@ pub fn character(bytes: &std::sync::Arc<Vec<u8>>, width: f32, height: f32) -> Im
         .aspect_ratio(AspectRatio::Min)
         .image_cover(ImageCover::Center)
         .a11y_alt("Minecraft character preview")
+}
+
+pub fn overworld() -> ImageViewer {
+    ImageViewer::new((
+        "overworld",
+        Bytes::from_static(include_bytes!("../assets/overworld.png")),
+    ))
+    .position(Position::new_absolute())
+    .width(Size::fill())
+    .height(Size::fill())
+    .aspect_ratio(AspectRatio::Max)
+    .image_cover(ImageCover::Center)
 }

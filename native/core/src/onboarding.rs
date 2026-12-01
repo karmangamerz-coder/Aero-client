@@ -35,7 +35,7 @@ impl Default for Onboarding {
             version: "26.3".into(),
             loader: "Vanilla".into(),
             memory_mib: 4096,
-            appearance: "Aero Light".into(),
+            appearance: "Clear".into(),
             performance: "Balanced".into(),
             installation_directory: String::new(),
             auto_java: true,
@@ -59,7 +59,17 @@ impl Onboarding {
             "Memory must be 1024–32768 MiB"
         );
         ensure!(
-            ["Aero Light", "Aero Dark", "Aero Lite"].contains(&self.appearance.as_str()),
+            [
+                "Clear",
+                "Glacier",
+                "Sage",
+                "Iris",
+                "Midnight",
+                "Aero Light",
+                "Aero Dark",
+                "Aero Lite"
+            ]
+            .contains(&self.appearance.as_str()),
             "Unknown appearance"
         );
         ensure!(
@@ -148,7 +158,17 @@ pub fn validate_step(step: usize, answers: &Onboarding) -> Result<()> {
         0..=2 => Ok(()),
         3 => {
             ensure!(
-                ["Aero Light", "Aero Dark", "Aero Lite"].contains(&answers.appearance.as_str()),
+                [
+                    "Clear",
+                    "Glacier",
+                    "Sage",
+                    "Iris",
+                    "Midnight",
+                    "Aero Light",
+                    "Aero Dark",
+                    "Aero Lite"
+                ]
+                .contains(&answers.appearance.as_str()),
                 "Choose an appearance preset"
             );
             Ok(())

@@ -4,6 +4,10 @@ This project uses Semantic Versioning. Dates use ISO 8601.
 
 ## Unreleased refinements for 2.0.0 — 2026-11-27
 
+### December 1 redesign
+- Native Prism Wing branding, Overworld artwork, horizontal navigation and real launch controls.
+- Clear, Glacier, Sage, Iris and Midnight appearance choices with legacy settings compatibility.
+
 ### Changed
 - Silver Vista-inspired chrome, labeled navigation, original vector backdrop and blue Play panel.
 - First-launch setup has no Skip action; completed setup survives retired answer values.

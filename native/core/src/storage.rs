@@ -412,7 +412,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            appearance: "Aero Light".into(),
+            appearance: "Clear".into(),
             memory_mib: 4096,
             custom_java: String::new(),
             low_performance: false,
@@ -429,7 +429,17 @@ impl Settings {
             "Memory must be 1024–32768 MiB"
         );
         ensure!(
-            ["Aero Light", "Aero Dark", "Aero Lite"].contains(&self.appearance.as_str()),
+            [
+                "Clear",
+                "Glacier",
+                "Sage",
+                "Iris",
+                "Midnight",
+                "Aero Light",
+                "Aero Dark",
+                "Aero Lite"
+            ]
+            .contains(&self.appearance.as_str()),
             "Unknown appearance preset"
         );
         ensure!(

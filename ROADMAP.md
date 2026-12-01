@@ -74,6 +74,9 @@ hardware benchmark or signed installer was tested when the project lacks those r
 
 ## 2.0.0 refinement
 
+- [x] Prism Wing native hero layout and five persisted glass appearance choices.
+- [ ] Validate Prism Wing small-window layouts and all five themes in the running build.
+
 - [x] Silver Vista-inspired native UI with original assets and labeled navigation.
 - [x] Required once-only setup, persisted completion and no Skip/defer action.
 - [x] Modrinth default/filter correction and Vanilla mod-install guard.

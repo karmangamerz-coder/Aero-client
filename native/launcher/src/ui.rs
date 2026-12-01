@@ -109,9 +109,6 @@ impl App for Aero {
             .font_family(FONT)
             .background(p.bg)
             .overflow(Overflow::Clip);
-        if p.photo && index != pages::WIZARD {
-            root = root.child(landscape());
-        }
         if index == pages::WIZARD {
             return root
                 .child(pages::page(pages::WIZARD, &ui, &snapshot, p, &backend))
@@ -119,34 +116,30 @@ impl App for Aero {
         }
         #[allow(clippy::needless_return)]
         root.child(
-            rect()
-                .expanded()
-                .horizontal()
-                .content(Content::Flex)
-                .child(shell::rail(&ui, p, &backend))
-                .child(
-                    rect()
-                        .width(Size::flex(1.))
-                        .height(Size::fill())
-                        .content(Content::Flex)
-                        .child(shell::top_bar(&ui, &snapshot, p, &backend))
-                        .maybe(!snapshot.signin_state.is_empty(), |r| {
-                            r.child(shell::auth_notice(&snapshot, p))
-                        })
-                        .child(
-                            rect()
-                                .width(Size::fill())
-                                .height(Size::flex(1.))
-                                .child(pages::page(index, &ui, &snapshot, p, &backend)),
-                        )
-                        .child(shell::status_strip(
-                            p,
-                            &snapshot.message,
-                            &snapshot.progress,
-                            snapshot.busy,
-                            snapshot.launching,
-                        )),
-                ),
+            rect().expanded().content(Content::Flex).child(
+                rect()
+                    .width(Size::fill())
+                    .height(Size::fill())
+                    .content(Content::Flex)
+                    .child(shell::top_bar(&ui, &snapshot, p, &backend))
+                    .child(shell::rail(&ui, p, &backend))
+                    .maybe(!snapshot.signin_state.is_empty(), |r| {
+                        r.child(shell::auth_notice(&snapshot, p))
+                    })
+                    .child(
+                        rect()
+                            .width(Size::fill())
+                            .height(Size::flex(1.))
+                            .child(pages::page(index, &ui, &snapshot, p, &backend)),
+                    )
+                    .child(shell::status_strip(
+                        p,
+                        &snapshot.message,
+                        &snapshot.progress,
+                        snapshot.busy,
+                        snapshot.launching,
+                    )),
+            ),
         )
         .into_element()
     }
