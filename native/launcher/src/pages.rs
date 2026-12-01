@@ -73,18 +73,14 @@ fn parse_loader(value: &str) -> Loader {
 // --------------------------------------------------------------------- play
 
 pub fn play(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
-    let compact = ui.window_height < 720.;
-    let (character_width, character_height) = if compact {
-        (155., 254.)
-    } else if ui.window_height < 900. {
-        (190., 311.)
-    } else {
-        (225., 369.)
+    let p = Palette {
+        art_text: Color::WHITE,
+        art_dim: Color::from_rgb(219, 235, 245),
+        ..p
     };
     let instance = chosen(s).cloned();
     let account = s.accounts.active_account().cloned();
     let page = ui.page;
-    let detail = ui.detail;
     let username = account
         .as_ref()
         .map(|a| a.name.clone())
@@ -242,88 +238,71 @@ pub fn play(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
             ),
         );
 
-    rect()
-        .expanded()
-        .padding((0., 0.))
-        .child(
+    let hero_height = (ui.window_height - 300.).clamp(280., 440.);
+    let mut cards = rect()
+        .horizontal()
+        .width(Size::fill())
+        .spacing(12.)
+        .content(Content::Flex);
+    for (title, subtitle, destination) in [
+        ("Installations", "Manage game versions", 1usize),
+        ("Discover", "Mods, resource packs and shaders", 2usize),
+        ("Game settings", "Launch and appearance preferences", 4usize),
+    ] {
+        let mut page = page;
+        let backend = b.clone();
+        cards = cards.child(
             rect()
-                .expanded()
-                .padding(if compact {
-                    (10., 18., 12., 18.)
-                } else {
-                    (16., 24., 20., 24.)
-                })
-                .content(Content::Flex)
-                .cross_align(Alignment::Center)
-                .spacing(4.)
-                .child(
-                    rect()
-                        .horizontal()
-                        .spacing(8.)
-                        .center()
-                        .child(art(username, 24., p)),
-                )
-                .child(
-                    rect()
-                        .horizontal()
-                        .spacing(6.)
-                        .center()
-                        .child(
-                            rect()
-                                .width(Size::px(7.))
-                                .height(Size::px(7.))
-                                .corner_radius(4.)
-                                .background(if account.is_some() {
-                                    p.green
-                                } else {
-                                    p.text_dim
-                                }),
-                        )
-                        .child(art_dim(status, 11.5, p)),
-                )
+                .width(Size::flex(1.))
+                .child(action(title, p).on_press(move |_| {
+                    page.set(destination);
+                    if destination == 2 {
+                        backend.send(Command::Discover(
+                            String::new(),
+                            "mod".into(),
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                            "relevance".into(),
+                        ));
+                    }
+                }))
+                .child(dim(subtitle, 11., p)),
+        );
+    }
+    scroll()
+        .child(
+            body()
                 .child(
                     rect()
                         .width(Size::fill())
-                        .height(Size::flex(1.))
-                        .center()
+                        .height(Size::px(hero_height))
+                        .corner_radius(20.)
                         .overflow(Overflow::Clip)
-                        .child(character(&s.skin, character_width, character_height)),
+                        .background(Color::from_rgb(30, 72, 86))
+                        .maybe(p.photo, |r| r.child(overworld()))
+                        .child(
+                            rect()
+                                .expanded()
+                                .padding(28.)
+                                .spacing(12.)
+                                .content(Content::Flex)
+                                .background(Color::from_argb(110, 8, 29, 39))
+                                .child(text("MINECRAFT: JAVA EDITION", 11., Color::WHITE))
+                                .child(strong("Overworld.", 56., Color::WHITE))
+                                .child(text(format!("{username} · {status}"), 14., Color::WHITE))
+                                .child(rect().height(Size::flex(1.)))
+                                .child(selectors)
+                                .child(launch_action),
+                        ),
                 )
-                .child(selectors)
-                .child(rect().horizontal().spacing(10.).child(launch_action).child(
-                    TooltipContainer::new(Tooltip::new_text("Instance settings")).child(
-                        gear_button(p).on_press({
-                            let backend = b.clone();
-                            let mut page = page;
-                            let mut detail = detail;
-                            let id = instance.as_ref().map(|i| i.id.clone());
-                            move |_| {
-                                if let Some(id) = id.clone() {
-                                    backend.send(Command::LoadPlan(id.clone()));
-                                    detail.set(id);
-                                    page.set(1);
-                                } else {
-                                    page.set(1);
-                                }
-                            }
-                        }),
-                    ),
-                ))
-                .child(rect().height(Size::px(18.)).center().child(art_dim(
-                    if !s.signin_state.is_empty() {
-                        s.signin_state.as_str()
-                    } else if s.launching {
-                        "Live logs are on the Downloads page."
-                    } else if instance.is_some() && !ready {
-                        "Official files are downloaded, verified and repairable."
-                    } else if account.is_none() {
-                        "Sign in with the Microsoft account that owns Minecraft."
-                    } else {
-                        ""
-                    },
-                    10.5,
+                .child(strong("Control center", 20., p.text))
+                .child(cards)
+                .child(dim(
+                    "Choose an installation, customize your game, and make it yours.",
+                    12.,
                     p,
-                ))),
+                )),
         )
         .into_element()
 }
@@ -786,6 +765,9 @@ pub fn discover(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                                 .enabled(
                                     !s.busy
                                         && !instance.is_empty()
+                                        && (item.project_type != "mod"
+                                            || chosen(s)
+                                                .is_some_and(|i| i.loader != Loader::Vanilla))
                                         && item.project_type != "modpack",
                                 )
                                 .on_press(move |_| {
@@ -953,9 +935,11 @@ pub fn discover(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                 )
                 .maybe(detail.is_some(), |r| r.child(detail.unwrap()))
                 .child(strong("Search results", 14., p.text))
+                .child(hint(p, s.discovery_status.clone()))
+                .child(dim(chosen(s).map(|i| format!("Install destination: {} · {} · {}", i.name, i.version, i.loader)).unwrap_or_else(|| "Select an instance to install content. Mods require Fabric or Forge.".into()), 11., p))
                 .child(rect().width(Size::fill()).spacing(8.).children(results))
                 .maybe(s.results.is_empty(), |r| {
-                    r.child(hint(p, if s.busy { "Loading Modrinth…" } else { "Search results will appear here." }))
+                    r.child(hint(p, if s.busy { "Loading Modrinth…" } else { "No projects shown. Search Modrinth, or clear the version, loader and category filters and try again." }))
                 })
                 .child(strong("Installed content", 14., p.text))
                 .child(rect().width(Size::fill()).spacing(8.).children(installed))
@@ -1061,7 +1045,7 @@ pub fn settings(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
     let current = appearance.read().clone();
 
     let theme_row = rect().horizontal().spacing(8.).children(
-        ["Aero Light", "Aero Dark", "Aero Lite"]
+        ["Clear", "Glacier", "Sage", "Iris", "Midnight", "Aero Lite"]
             .into_iter()
             .map(|name| {
                 let label = name.to_owned();
@@ -1370,7 +1354,7 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                     p,
                 ))
                 .child(dim(
-                    "Ownership is verified with Microsoft. Aero cannot and will not bypass it. You can skip this step and browse the launcher without signing in.",
+                    "Ownership is verified with Microsoft. You may continue setup without an account, but playing requires successful Minecraft verification.",
                     11.5,
                     p,
                 ))
@@ -1385,7 +1369,7 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                             .map(|a| format!("Signed in as {}.", a.name))
                             .unwrap_or_else(|| "Not signed in.".into())
                     } else {
-                        s.signin_state.clone()
+                        "Sign-in progress or failure is shown above this step.".into()
                     },
                     11.,
                     p,
@@ -1458,7 +1442,7 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                 ))
                 .child(
                     rect().horizontal().spacing(10.).children(
-                        ["Aero Light", "Aero Dark", "Aero Lite"]
+                        ["Clear", "Glacier", "Sage", "Iris", "Midnight", "Aero Lite"]
                             .into_iter()
                             .map(|name| {
                                 let picked = name.to_owned();
@@ -1659,35 +1643,21 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                 }),
         );
     }
-    nav = nav.child(
-        ghost(
-            if step == onboarding::LAST_STEP {
-                "Open the launcher"
-            } else {
-                "Skip setup"
-            },
-            p,
-        )
-        .enabled(!s.busy)
-        .on_press({
+    if step == onboarding::LAST_STEP {
+        nav = nav.child(ghost("Finish setup", p).enabled(!s.busy).on_press({
             let backend = backend.clone();
             let answers = base.clone();
-            move |_| {
-                if step == onboarding::LAST_STEP {
-                    backend.send(Command::FinishSetup(step, answers.clone(), false));
-                } else {
-                    backend.send(Command::DeferSetup(step, answers.clone()));
-                }
-            }
-        }),
-    );
+            move |_| backend.send(Command::FinishSetup(step, answers.clone(), false))
+        }));
+    }
     let _ = w_auto;
 
     let wizard_width = (ui.window_width - 40.).clamp(620., 760.);
     // A flexible ScrollView keeps its content's intrinsic height in Freya and can
     // push the navigation row below a short window. Reserve the header, footer,
     // panel padding and gaps explicitly; long steps scroll inside this viewport.
-    let wizard_body_height = (ui.window_height - 210.).clamp(300., 780.);
+    let auth_notice_height = if s.signin_state.is_empty() { 0. } else { 124. };
+    let wizard_body_height = (ui.window_height - 210. - auth_notice_height).clamp(160., 780.);
     rect()
         .expanded()
         .padding((16., 20.))
@@ -1712,15 +1682,19 @@ pub fn wizard(ui: &Ui, s: &Snapshot, p: Palette, b: &Backend) -> Element {
                         .child(rect().width(Size::flex(1.)))
                         .child(step_dots(step, p)),
                 )
+                .maybe(!s.signin_state.is_empty(), |r| {
+                    r.child(crate::shell::auth_notice(s, p))
+                })
                 .child(
                     ScrollView::new()
                         .width(Size::fill())
                         .height(Size::px(wizard_body_height))
                         .child(content),
                 )
-                .maybe(!s.message.is_empty() && s.message != "Ready.", |r| {
-                    r.child(dim(s.message.clone(), 10.5, p))
-                })
+                .maybe(
+                    s.signin_state.is_empty() && !s.message.is_empty() && s.message != "Ready.",
+                    |r| r.child(dim(s.message.clone(), 10.5, p)),
+                )
                 .child(hairline(p))
                 .child(nav),
         )

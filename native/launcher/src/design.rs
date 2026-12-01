@@ -6,7 +6,7 @@
 use bytes::Bytes;
 use freya::prelude::*;
 
-pub const RAIL_WIDTH: f32 = 58.;
+pub const RAIL_WIDTH: f32 = 164.;
 pub const TOP_BAR_HEIGHT: f32 = 52.;
 pub const STATUS_HEIGHT: f32 = 24.;
 pub const FONT: &str = "Segoe UI";
@@ -38,8 +38,8 @@ pub struct Palette {
 }
 
 pub fn palette(name: &str) -> Palette {
-    match name {
-        "Aero Dark" => Palette {
+    let mut p = match name {
+        "Midnight" | "Aero Dark" => Palette {
             dark: true,
             photo: true,
             bg: Color::from_rgb(10, 32, 50),
@@ -66,10 +66,10 @@ pub fn palette(name: &str) -> Palette {
         "Aero Lite" => Palette {
             dark: false,
             photo: false,
-            bg: Color::from_rgb(243, 246, 248),
+            bg: Color::from_rgb(235, 236, 238),
             glass: Color::from_rgb(255, 255, 255),
-            glass_soft: Color::from_rgb(250, 252, 253),
-            rail: Color::from_rgb(248, 250, 251),
+            glass_soft: Color::from_rgb(224, 226, 229),
+            rail: Color::from_rgb(238, 239, 241),
             surface: Color::from_rgb(255, 255, 255),
             surface_alt: Color::from_rgb(236, 241, 244),
             text: Color::from_rgb(29, 41, 50),
@@ -90,20 +90,20 @@ pub fn palette(name: &str) -> Palette {
         _ => Palette {
             dark: false,
             photo: true,
-            bg: Color::from_rgb(235, 248, 255),
-            glass: Color::from_argb(228, 250, 253, 255),
-            glass_soft: Color::from_argb(120, 255, 255, 255),
-            rail: Color::from_argb(120, 232, 248, 254),
-            surface: Color::from_argb(198, 255, 255, 255),
-            surface_alt: Color::from_argb(120, 214, 238, 250),
-            text: Color::from_rgb(16, 58, 84),
-            text_dim: Color::from_rgb(70, 104, 124),
-            art_text: Color::from_rgb(14, 52, 78),
-            art_dim: Color::from_rgb(34, 76, 98),
-            border: Color::from_rgb(150, 204, 224),
-            border_soft: Color::from_rgb(196, 226, 238),
+            bg: Color::from_rgb(222, 224, 227),
+            glass: Color::from_argb(242, 247, 247, 248),
+            glass_soft: Color::from_argb(226, 226, 228, 231),
+            rail: Color::from_argb(238, 238, 239, 240),
+            surface: Color::from_argb(245, 255, 255, 255),
+            surface_alt: Color::from_rgb(224, 232, 239),
+            text: Color::from_rgb(36, 43, 49),
+            text_dim: Color::from_rgb(85, 96, 106),
+            art_text: Color::from_rgb(33, 48, 63),
+            art_dim: Color::from_rgb(71, 91, 108),
+            border: Color::from_rgb(150, 158, 166),
+            border_soft: Color::from_rgb(194, 200, 206),
             accent: Color::from_rgb(8, 126, 186),
-            accent_soft: Color::from_argb(96, 122, 210, 240),
+            accent_soft: Color::from_rgb(203, 224, 241),
             accent_text: Color::WHITE,
             green: Color::from_rgb(70, 168, 54),
             green_hover: Color::from_rgb(88, 190, 64),
@@ -111,7 +111,24 @@ pub fn palette(name: &str) -> Palette {
             green_deep: Color::from_rgb(46, 132, 36),
             danger: Color::from_rgb(176, 48, 48),
         },
+    };
+    if !p.dark && name != "Aero Lite" {
+        let (r, g, b) = match name {
+            "Glacier" => (188, 222, 242),
+            "Sage" => (205, 223, 197),
+            "Iris" => (223, 211, 242),
+            _ => (217, 239, 255),
+        };
+        p.bg = Color::from_rgb(r, g, b);
+        p.glass = Color::from_argb(210, 245, 252, 255);
+        p.glass_soft = Color::from_argb(160, 245, 252, 255);
+        p.surface = Color::from_argb(220, 255, 255, 255);
+        p.surface_alt = Color::from_rgb(r, g, b);
+        p.accent_soft = Color::from_rgb(r, g, b);
+        p.border = Color::from_rgb(175, 206, 220);
+        p.border_soft = Color::from_argb(170, 255, 255, 255);
     }
+    p
 }
 
 /// Global component theme so built-in widgets (Select, Input, ScrollView) adopt
@@ -120,6 +137,11 @@ pub fn theme(name: &str) -> Theme {
     let p = palette(name);
     let mut t = if p.dark { dark_theme() } else { light_theme() };
     t.name = match name {
+        "Clear" => "Clear",
+        "Glacier" => "Glacier",
+        "Sage" => "Sage",
+        "Iris" => "Iris",
+        "Midnight" => "Midnight",
         "Aero Dark" => "Aero Dark",
         "Aero Lite" => "Aero Lite",
         _ => "Aero Light",
@@ -192,7 +214,7 @@ pub fn panel(p: Palette) -> Rect {
         .background(p.glass)
         .border(rim(p))
         .maybe(p.photo, |r| {
-            r.backdrop_blur(10.).shadow(
+            r.shadow(
                 Shadow::new()
                     .y(5.)
                     .blur(18.)
@@ -300,7 +322,7 @@ pub fn danger(label: impl Into<String>, p: Palette) -> Button {
     base(label, p, p.danger)
 }
 
-/// The single glossy green call to action.
+/// Glass launch control, tinted by the selected appearance.
 pub fn launch_button(p: Palette, label: &str, enabled: bool) -> Button {
     let content = rect()
         .horizontal()
@@ -315,24 +337,24 @@ pub fn launch_button(p: Palette, label: &str, enabled: bool) -> Button {
                     SvgViewer::new(PLAY_ICON)
                         .width(Size::px(16.))
                         .height(Size::px(16.))
-                        .color(Color::WHITE),
+                        .color(p.text),
                 ),
         )
-        .child(strong(label.to_owned(), 17., Color::WHITE));
+        .child(strong(label.to_owned(), 17., p.text));
     Button::new()
         .theme_layout(
             ButtonLayoutThemePartial::default()
-                .corner_radius(10.)
+                .corner_radius(27.)
                 .padding((0., 30.))
                 .height(Size::px(54.))
                 .width(Size::px(270.)),
         )
         .theme_colors(
             ButtonColorsThemePartial::default()
-                .color(Color::WHITE)
-                .background(p.green)
-                .hover_background(p.green_hover)
-                .border_fill(p.green_border)
+                .color(p.text)
+                .background(p.surface_alt)
+                .hover_background(p.surface)
+                .border_fill(p.border)
                 .focus_border_fill(p.accent),
         )
         .enabled(enabled)
@@ -496,10 +518,10 @@ pub fn progress(percent: f32, p: Palette) -> Rect {
         )
 }
 
-/// Static original landscape: sky, hills and water, drawn once as an SVG and cached
+/// Original silver glass folds, drawn once as an SVG and cached
 /// by Skia. No live blur, no per-frame work.
 pub fn landscape() -> SvgViewer {
-    SvgViewer::new(include_bytes!("../assets/landscape.svg"))
+    SvgViewer::new(include_bytes!("../assets/silver-glass.svg"))
         .position(Position::new_absolute())
         .width(Size::fill())
         .height(Size::fill())
@@ -508,7 +530,7 @@ pub fn landscape() -> SvgViewer {
 }
 
 pub fn logo(size: f32) -> SvgViewer {
-    SvgViewer::new(include_bytes!("../assets/logo.svg"))
+    SvgViewer::new(include_bytes!("../assets/aero-mark.svg"))
         .width(Size::px(size))
         .height(Size::px(size))
 }
@@ -522,4 +544,16 @@ pub fn character(bytes: &std::sync::Arc<Vec<u8>>, width: f32, height: f32) -> Im
         .aspect_ratio(AspectRatio::Min)
         .image_cover(ImageCover::Center)
         .a11y_alt("Minecraft character preview")
+}
+
+pub fn overworld() -> ImageViewer {
+    ImageViewer::new((
+        "overworld",
+        Bytes::from_static(include_bytes!("../assets/overworld.png")),
+    ))
+    .position(Position::new_absolute())
+    .width(Size::fill())
+    .height(Size::fill())
+    .aspect_ratio(AspectRatio::Max)
+    .image_cover(ImageCover::Center)
 }
